@@ -29,11 +29,19 @@ Documentar la configuración del dashboard centralizado de CloudWatch que reúne
 | `TargetResponseTime` | Tiempo de respuesta de las instancias backend | Detectar degradación de rendimiento |
 | `HTTPCode_Target_5XX_Count` | Cantidad de errores de servidor (5XX) devueltos por los targets | Detectar fallos en la aplicación WordPress |
 
+## Métricas de Amazon S3
+
+| Métrica | Descripción | Utilidad |
+|---|---|---|
+| `BucketSizeBytes` | Tamaño total del bucket `comercial-nova-media-elroy-vargas` | Anticipar el crecimiento del costo de almacenamiento |
+| `NumberOfObjects` | Cantidad total de objetos (incluyendo versiones) | Detectar acumulación de versiones no vigentes sin lifecycle |
+
 ## Estructura sugerida del dashboard
 
 1. **Fila superior:** widgets de `CPUUtilization` de EC2 (ambas instancias) y `CPUUtilization` de RDS.
 2. **Fila intermedia:** `RequestCount` y `TargetResponseTime` del ALB.
 3. **Fila inferior:** `FreeStorageSpace` y `DatabaseConnections` de RDS, junto con `HTTPCode_Target_5XX_Count`.
+4. **Fila adicional:** `BucketSizeBytes` y `NumberOfObjects` del bucket S3 `comercial-nova-media-elroy-vargas`.
 
 ## Pasos para crear el dashboard
 

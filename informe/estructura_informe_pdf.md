@@ -30,18 +30,19 @@ Explicar cómo transformar el informe base en Markdown ([`informe_final_base.md`
 7. Arquitectura propuesta (con diagrama)
 8. Servicios AWS utilizados
 9. Implementación paso a paso
-10. Seguridad
-11. Alta disponibilidad y escalabilidad
-12. Monitoreo
-13. Costos
-14. Pruebas
-15. Resultados
-16. Limitaciones de AWS Academy
-17. Lecciones aprendidas
-18. Conclusiones
-19. Recomendaciones
-20. Referencias
-21. Anexos (capturas, scripts, CSV de costos)
+10. Almacenamiento estático en Amazon S3
+11. Seguridad
+12. Alta disponibilidad y escalabilidad
+13. Monitoreo
+14. Costos
+15. Pruebas
+16. Resultados
+17. Limitaciones de AWS Academy
+18. Lecciones aprendidas
+19. Conclusiones
+20. Recomendaciones
+21. Referencias
+22. Anexos (capturas, scripts, CSV de costos, evidencias S3)
 
 ## Recomendación final
 

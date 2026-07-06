@@ -12,10 +12,12 @@ Proveer una plantilla organizada para documentar la evidencia de configuración 
 
 ## Amazon S3
 
-- **Evidencia del bucket creado con "Block Public Access" habilitado:** `[CAPTURA_AQUI]`
-- **Evidencia de versionado habilitado:** `[CAPTURA_AQUI]`
-- **Evidencia de carga y recuperación de un archivo de prueba:** `[CAPTURA_AQUI]`
-- **Evidencia de la política de ciclo de vida configurada:** `[CAPTURA_AQUI]`
+- **Evidencia del bucket creado (`comercial-nova-media-elroy-vargas`, `us-east-1`):** [`../evidencias/s3/bucket-creado.jpg`](../evidencias/s3/bucket-creado.jpg)
+- **Evidencia de versionado habilitado:** [`../evidencias/s3/versionado.jpg`](../evidencias/s3/versionado.jpg)
+- **Evidencia de la bucket policy de acceso controlado (Block Public Access ajustado + política de mínimo privilegio):** [`../evidencias/s3/politica-bucket.jpg`](../evidencias/s3/politica-bucket.jpg)
+- **Evidencia de carga y recuperación de archivos de prueba (imagen y PDF servidos vía URL de S3):** [`../evidencias/s3/url-imagen-s3.jpg`](../evidencias/s3/url-imagen-s3.jpg), [`../evidencias/s3/url-pdf-s3.jpg`](../evidencias/s3/url-pdf-s3.jpg)
+- **Evidencia de cifrado del bucket (SSE-S3):** `[CAPTURA_AQUI]` — pendiente, ver [`../almacenamiento_estatico/04-cifrado.md`](../almacenamiento_estatico/04-cifrado.md)
+- **Documentación ampliada:** ver [`../almacenamiento_estatico/`](../almacenamiento_estatico/) y [`../evidencias/s3/README.md`](../evidencias/s3/README.md)
 
 ## Amazon RDS
 

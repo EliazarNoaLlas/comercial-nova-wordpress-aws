@@ -77,10 +77,33 @@ flowchart TD
 | S3 | Almacenamiento externo | Medios, backups y logs fuera de la VPC |
 | CloudWatch | Observabilidad | Métricas y alarmas de EC2, RDS y ALB |
 
+## Flujo específico de almacenamiento estático (Amazon S3)
+
+Como extensión de la arquitectura para la variante WordPress + Amazon S3, el siguiente diagrama resume el recorrido simplificado de una solicitud que involucra contenido estático, desde el usuario hasta el bucket S3:
+
+```mermaid
+flowchart LR
+    Usuarios["Usuarios"] --> ALB["Application Load Balancer"]
+    ALB --> EC2["EC2 WordPress<br/>(2 instancias)"]
+    EC2 --> RDS[("Amazon RDS<br/>MySQL")]
+    EC2 -->|"URLs públicas HTTPS<br/>(GetObject)"| S3["Amazon S3<br/>comercial-nova-media-elroy-vargas"]
+```
+
+**Explicación del flujo:**
+
+1. El **usuario** solicita una página del portal a través del **Application Load Balancer**.
+2. El ALB distribuye la solicitud hacia una de las dos **instancias EC2** con WordPress, saludable según el health check del Target Group.
+3. WordPress consulta **Amazon RDS** para obtener el contenido dinámico de la entrada solicitada (texto, metadatos, referencias a medios).
+4. El HTML generado incluye **URLs públicas de Amazon S3** (bucket `comercial-nova-media-elroy-vargas`) para las imágenes, el PDF y la hoja de estilos de la entrada.
+5. El **navegador del usuario** descarga estos archivos estáticos **directamente desde S3**, sin que dicha descarga transite nuevamente por el ALB ni por las instancias EC2, reduciendo la carga de la capa de cómputo.
+
+El detalle completo de la configuración del bucket, su política de acceso y la integración con WordPress se documenta en [`../almacenamiento_estatico/`](../almacenamiento_estatico/).
+
 ## Evidencia requerida
 
 - `[CAPTURA_AQUI]` Captura del mapa de recursos de la VPC (VPC Resource Map) mostrando subredes públicas y privadas.
 - `[CAPTURA_AQUI]` Captura de la consola de EC2 mostrando ambas instancias en zonas de disponibilidad distintas.
 - `[CAPTURA_AQUI]` Captura del Target Group del ALB con los dos targets en estado *healthy*.
+- Evidencias del bucket S3 y su integración con WordPress: ver [`../evidencias/s3/README.md`](../evidencias/s3/README.md).
 
 > **Nota:** Si el laboratorio de AWS Academy no permite crear una VPC personalizada, documentar esta limitación en `aws/limitaciones_aws_academy.md` y utilizar la VPC por defecto, ajustando el diagrama en consecuencia.

@@ -9,7 +9,10 @@ Consolidar el checklist mínimo de capturas exigido por el caso de estudio para 
 - [ ] Captura de VPC y subredes creadas (públicas y privadas).
 - [ ] Captura de instancias EC2 en ejecución, con sus Security Groups visibles.
 - [ ] Captura de reglas de Security Groups (ALB, EC2, RDS).
-- [ ] Captura del bucket S3 con su configuración principal (bloqueo de acceso público, versionado).
+- [x] Captura del bucket S3 con su configuración principal (bloqueo de acceso público, versionado).
+- [x] Captura de los objetos cargados en el bucket S3 desde WordPress (imagen, PDF y otro asset).
+- [x] Captura de la URL de imagen/PDF sirviéndose directamente desde el bucket S3.
+- [x] Captura de la entrada de WordPress publicada con medios embebidos desde S3.
 - [ ] Captura de la instancia RDS disponible y de la prueba de conexión desde EC2/aplicación.
 - [ ] Captura del sitio WordPress en ejecución (página principal).
 - [ ] Captura del panel de administrador de WordPress (`wp-admin`).

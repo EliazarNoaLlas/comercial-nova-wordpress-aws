@@ -61,7 +61,24 @@ En el contexto de este proyecto, se aplica de la siguiente manera:
 - **Política adjunta:** la política JSON anterior, personalizada con el nombre real del bucket.
 - **Trust relationship:** el rol debe estar configurado para ser asumido por el servicio `ec2.amazonaws.com`.
 
+## Aplicación real al bucket de almacenamiento estático
+
+El bucket implementado para este proyecto, `comercial-nova-media-elroy-vargas` (región `us-east-1`), aplica una variante del principio de mínimo privilegio adaptada a un escenario de **acceso público de solo lectura**, distinta del acceso privado desde el rol de instancia:
+
+| Identidad | Acceso otorgado | Mecanismo |
+|---|---|---|
+| Público general (`Principal: "*"`) | Únicamente `s3:GetObject` sobre los objetos del bucket | Bucket Policy (`PublicReadStaticAssets`) |
+| Rol `role-ec2-wordpress` | `s3:ListBucket` y `s3:GetObject`/`s3:PutObject` sobre el bucket del proyecto | Política IAM adjunta al rol (ejemplo de esta sección) |
+| Cualquier otra identidad no autorizada | Sin acceso a otros buckets de la cuenta ni a acciones administrativas del bucket (borrado, cambio de política, cambio de cifrado) | Ausencia de permisos explícitos (denegación implícita) |
+
+Esta separación garantiza que **el público solo puede leer objetos puntuales cuya URL conoce**, mientras que **únicamente el rol de instancia y los usuarios administradores autenticados** pueden listar, cargar o eliminar contenido del bucket. El detalle completo de la bucket policy aplicada se documenta en [`../almacenamiento_estatico/05-politicas.md`](../almacenamiento_estatico/05-politicas.md).
+
+## Bloqueo de acceso público como control complementario
+
+Aunque el bucket `comercial-nova-media-elroy-vargas` desactivó el bloqueo total de acceso público para permitir la lectura pública de archivos de marketing, este ajuste se realizó de forma consciente y acotada mediante una bucket policy explícita, no por omisión. Para buckets que no requieran exposición pública (por ejemplo, uno destinado a backups o logs), el Bloqueo de acceso público debe mantenerse **activado en su totalidad**, conforme a la configuración por defecto recomendada por AWS.
+
 ## Evidencia requerida
 
 - `[CAPTURA_AQUI]` Rol IAM `role-ec2-wordpress` asignado a las instancias EC2.
 - `[CAPTURA_AQUI]` Política JSON visible en la consola de IAM.
+- Evidencia de la bucket policy y el bloqueo de acceso público del bucket S3: ver [`../evidencias/s3/politica-bucket.jpg`](../evidencias/s3/politica-bucket.jpg).

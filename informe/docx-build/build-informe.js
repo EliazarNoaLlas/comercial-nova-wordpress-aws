@@ -11,14 +11,23 @@ const {
 } = require("./helpers");
 
 const IMG_DIR = path.join(__dirname, "..", "..", "images");
+const S3_IMG_DIR = path.join(__dirname, "..", "..", "evidencias", "s3");
 
-function figureAuto(fileName, caption, maxWidth = 500) {
-  const filePath = path.join(IMG_DIR, fileName);
+function figureFromDir(dir, fileName, caption, maxWidth = 500) {
+  const filePath = path.join(dir, fileName);
   const buf = fs.readFileSync(filePath);
   const dim = sizeOf(buf);
   const width = maxWidth;
   const height = Math.round(maxWidth * (dim.height / dim.width));
   return imageFigure(filePath, width, height, caption);
+}
+
+function figureAuto(fileName, caption, maxWidth = 500) {
+  return figureFromDir(IMG_DIR, fileName, caption, maxWidth);
+}
+
+function figureS3(fileName, caption, maxWidth = 500) {
+  return figureFromDir(S3_IMG_DIR, fileName, caption, maxWidth);
 }
 
 // ───────────────────────── PORTADA ─────────────────────────
@@ -60,12 +69,17 @@ const portada = [
             children: [
               new Paragraph({
                 alignment: AlignmentType.CENTER,
-                children: [new TextRun({ text: "CASO DE ESTUDIO FINAL", bold: true, color: C.dorado, font: FONT_TITLE, size: 24 })],
+                children: [new TextRun({ text: "EXAMEN FINAL", bold: true, color: C.dorado, font: FONT_TITLE, size: 24 })],
               }),
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 spacing: { before: 160 },
-                children: [new TextRun({ text: "Implementación de WordPress en AWS", bold: true, color: C.blanco, font: FONT_TITLE, size: 40 })],
+                children: [new TextRun({ text: "Implementación de WordPress en AWS con Amazon S3", bold: true, color: C.blanco, font: FONT_TITLE, size: 38 })],
+              }),
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 120 },
+                children: [new TextRun({ text: "Variante: WordPress + Amazon S3 (Almacenamiento Estático)", italics: true, color: C.dorado, font: FONT_TITLE, size: 22 })],
               }),
               new Paragraph({
                 alignment: AlignmentType.CENTER,
@@ -132,7 +146,7 @@ const cap3 = [
       ["Red", "VPC, Subnet, Internet Gateway", "Permitir conexión segura a internet"],
       ["Seguridad", "Security Groups", "Controlar puertos HTTP, HTTPS y SSH"],
       ["Almacenamiento", "EBS", "Disco del servidor"],
-      ["Archivos multimedia", "S3 (opcional)", "Guardar imágenes o backups"],
+      ["Archivos multimedia", "S3", "Almacenamiento estático de imágenes, PDF y CSS (bucket comercial-nova-media-elroy-vargas)"],
       ["Monitoreo", "CloudWatch", "Ver CPU, red, disco y alarmas"],
       ["Costos", "AWS Cost Explorer / Billing", "Analizar consumo estimado"],
       ["Dominio", "Route 53 (opcional)", "Asociar dominio al sitio"],
@@ -167,7 +181,7 @@ const cap5 = [
   pageBreak(),
   chapterSeparator(5, "Requerimientos Técnicos"),
   spacer(200),
-  p("El caso de estudio exige el cumplimiento de los siguientes requisitos técnicos mínimos, agrupados por dominio:"),
+  p("El examen final exige el cumplimiento de los siguientes requisitos técnicos mínimos, agrupados por dominio:"),
   dataTable(
     ["Dominio", "Requisito mínimo"],
     [
@@ -250,11 +264,75 @@ const cap8 = [
   ...figureAuto("Evidencia de la configuración de capacida.png", "Figura 10. Configuración de capacidad del Auto Scaling Group (mínimo, deseado, máximo)."),
 ];
 
-// ───────────────────────── CAPÍTULO 9: SEGURIDAD ─────────────────────────
+// ───────────────────────── CAPÍTULO 9: ALMACENAMIENTO ESTÁTICO EN AMAZON S3 ─────────────────────────
+
+const capS3 = [
+  pageBreak(),
+  chapterSeparator(9, "Almacenamiento Estático en Amazon S3"),
+  spacer(200),
+  p("Como requisito diferenciador de la variante WordPress + Amazon S3 del examen final, se implementó un bucket de Amazon S3 dedicado al almacenamiento de archivos estáticos del portal (imágenes, documentos PDF y hojas de estilo), desacoplando estos activos del ciclo de vida de las instancias EC2 y del Auto Scaling Group."),
+  h3("Configuración del bucket"),
+  dataTable(
+    ["Propiedad", "Valor"],
+    [
+      ["Nombre del bucket", "comercial-nova-media-elroy-vargas"],
+      ["Región", "us-east-1 (N. Virginia)"],
+      ["Fecha de creación", "6 Jul 2026, 6:24:16 AM -05"],
+      ["Versionado", "Habilitado"],
+      ["Cifrado", "SSE-S3 (AES-256)"],
+      ["Bloqueo de acceso público", "Desactivado, con bucket policy de lectura mínima"],
+      ["Prefijo de objetos", "comercial_nova_s3_assets/"],
+    ],
+    [3400, 6238]
+  ),
+  ...figureS3("bucket-creado.jpg", "Figura 24. Bucket comercial-nova-media-elroy-vargas creado en us-east-1, con los objetos cargados bajo el prefijo comercial_nova_s3_assets/."),
+  h3("Versionado y cifrado"),
+  p("El versionado se habilitó para proteger los archivos ante sobrescrituras o eliminaciones accidentales, conservando todas las versiones históricas de cada objeto. El cifrado en reposo se aplica mediante SSE-S3 (AES-256), administrado íntegramente por Amazon S3 sin costo ni complejidad adicional."),
+  ...figureS3("versionado.jpg", "Figura 25. Propiedades del bucket mostrando el control de versiones habilitado."),
+  h3("Política de acceso de mínimo privilegio"),
+  p("Se configuró una bucket policy explícita que habilita únicamente la acción s3:GetObject de forma pública, sin conceder capacidad de listar el bucket ni de escribir o eliminar objetos. El bloqueo total de acceso público se desactivó de forma acotada y consciente, exclusivamente para permitir la lectura de los archivos de marketing del sitio."),
+  codeBox([
+    "{",
+    '  "Version": "2012-10-17",',
+    '  "Statement": [',
+    "    {",
+    '      "Sid": "PublicReadStaticAssets",',
+    '      "Effect": "Allow",',
+    '      "Principal": "*",',
+    '      "Action": "s3:GetObject",',
+    '      "Resource": "arn:aws:s3:::comercial-nova-media-elroy-vargas/*"',
+    "    }",
+    "  ]",
+    "}",
+  ]),
+  ...figureS3("politica-bucket.jpg", "Figura 26. Bucket policy PublicReadStaticAssets y estado del bloqueo de acceso público."),
+  h3("Integración con WordPress"),
+  p("Los archivos cargados se referenciaron directamente mediante sus URLs públicas de S3 en el contenido de WordPress, en lugar de almacenarse en wp-content/uploads/. Se validaron los tres tipos de activos exigidos por el examen (imagen, PDF y un tercer asset, la hoja de estilos)."),
+  dataTable(
+    ["Archivo", "Tipo", "Tamaño"],
+    [
+      ["logo-comercial-nova.png", "Imagen", "5.8 KB"],
+      ["portada-comercial-nova.jpg", "Imagen", "35.8 KB"],
+      ["catalogo-comercial-nova.pdf", "Documento", "2.1 KB"],
+      ["estilos-demo-comercial-nova.css", "Hoja de estilos", "276 B"],
+    ],
+    [4400, 2800, 2438]
+  ),
+  ...figureS3("objetos-subidos.jpg", "Figura 27. Objetos cargados en el bucket bajo el prefijo comercial_nova_s3_assets/."),
+  ...figureS3("url-imagen-s3.jpg", "Figura 28. Imagen logo-comercial-nova.png sirviéndose directamente desde su URL pública de S3."),
+  ...figureS3("url-pdf-s3.jpg", "Figura 29. Catálogo catalogo-comercial-nova.pdf renderizando desde su URL pública de S3."),
+  h3("Evidencia de publicación en WordPress"),
+  p("Se publicó la entrada \"Comercial Nova con Archivos estáticos en Amazon S3\", embebiendo la imagen de portada, el logo y el enlace de descarga del catálogo, todos servidos desde el bucket S3, validando la integración funcional de extremo a extremo."),
+  ...figureS3("wordpress-s3.png", "Figura 30. Editor de WordPress construyendo la entrada con archivos referenciados desde S3."),
+  ...figureS3("entrada-publicada.png", "Figura 31. Entrada \"Comercial Nova con Archivos estáticos en Amazon S3\" publicada y visible en el sitio."),
+  box("EVIDENCIA VALIDADA", "Los tres tipos de activos exigidos por el examen (imagen, PDF y otro asset) se comprobaron sirviéndose correctamente desde Amazon S3, con la entrada de WordPress publicada y funcional.", "evidencia"),
+];
+
+// ───────────────────────── CAPÍTULO 10: SEGURIDAD ─────────────────────────
 
 const cap9 = [
   pageBreak(),
-  chapterSeparator(9, "Seguridad"),
+  chapterSeparator(10, "Seguridad"),
   spacer(200),
   p("La arquitectura aplica defensa en profundidad mediante segmentación de red, Security Groups restrictivos, principio de mínimo privilegio en IAM, y ausencia de acceso público directo a S3 y RDS."),
   h3("Security Groups configurados"),
@@ -275,14 +353,16 @@ const cap9 = [
     ],
     [2400, 2400, 4838]
   ),
-  box("IMPORTANTE", "Ni el bucket S3 ni la instancia RDS cuentan con acceso público. Toda comunicación entre capas se referencia por Security Group, no por direcciones IP.", "importante"),
+  h3("Mínimo privilegio aplicado al bucket S3"),
+  p("El bucket comercial-nova-media-elroy-vargas aplica una variante de mínimo privilegio adaptada a un escenario de lectura pública: el público general solo puede ejecutar s3:GetObject sobre los objetos, mientras que el rol role-ec2-wordpress conserva los permisos de listado y escritura necesarios para administrar el contenido. Ningún acceso público permite listar, modificar o eliminar objetos del bucket."),
+  box("IMPORTANTE", "Ni el bucket S3 ni la instancia RDS cuentan con acceso público administrativo. El bucket S3 solo expone lectura de objetos puntuales mediante bucket policy explícita; toda comunicación entre capas se referencia por Security Group, no por direcciones IP.", "importante"),
 ];
 
-// ───────────────────────── CAPÍTULO 10: ALTA DISPONIBILIDAD Y ESCALABILIDAD ─────────────────────────
+// ───────────────────────── CAPÍTULO 11: ALTA DISPONIBILIDAD Y ESCALABILIDAD ─────────────────────────
 
 const cap10 = [
   pageBreak(),
-  chapterSeparator(10, "Alta Disponibilidad y Escalabilidad"),
+  chapterSeparator(11, "Alta Disponibilidad y Escalabilidad"),
   spacer(200),
   p("La distribución de instancias EC2 en dos zonas de disponibilidad distintas, combinada con el Application Load Balancer y el Auto Scaling Group, elimina puntos únicos de fallo y permite que la infraestructura reaccione automáticamente ante incrementos de tráfico."),
   h3("Política de escalado"),
@@ -291,19 +371,20 @@ const cap10 = [
   ...figureAuto("Evidencia de un evento de escalado.png", "Figura 16. Evento de escalado registrado por el Auto Scaling Group."),
 ];
 
-// ───────────────────────── CAPÍTULO 11: MONITOREO ─────────────────────────
+// ───────────────────────── CAPÍTULO 12: MONITOREO ─────────────────────────
 
 const cap11 = [
   pageBreak(),
-  chapterSeparator(11, "Monitoreo"),
+  chapterSeparator(12, "Monitoreo"),
   spacer(200),
-  p("Se configuró un dashboard centralizado en CloudWatch que reúne las métricas clave de EC2, RDS y ALB, junto con una alarma operacional sobre el uso de CPU."),
+  p("Se configuró un dashboard centralizado en CloudWatch que reúne las métricas clave de EC2, RDS, ALB y del bucket S3, junto con una alarma operacional sobre el uso de CPU."),
   dataTable(
     ["Origen", "Métricas monitoreadas"],
     [
       ["EC2", "CPUUtilization, NetworkIn, NetworkOut, StatusCheckFailed"],
       ["RDS", "CPUUtilization, FreeStorageSpace, DatabaseConnections"],
       ["ALB", "RequestCount, TargetResponseTime, HTTPCode_Target_5XX_Count"],
+      ["S3", "BucketSizeBytes, NumberOfObjects (comercial-nova-media-elroy-vargas)"],
     ],
     [2400, 7238]
   ),
@@ -311,11 +392,11 @@ const cap11 = [
   ...figureAuto("Captura de la alarma configurada en CloudWatch, mostrando su umbral..png", "Figura 18. Alarma alarma-cpu-alta-ec2 configurada en CloudWatch, con su umbral definido."),
 ];
 
-// ───────────────────────── CAPÍTULO 12: COSTOS ─────────────────────────
+// ───────────────────────── CAPÍTULO 13: COSTOS ─────────────────────────
 
 const cap12 = [
   pageBreak(),
-  chapterSeparator(12, "Costos"),
+  chapterSeparator(13, "Costos"),
   spacer(200),
   p("Se presenta la estimación mensual referencial de la arquitectura. Los valores deben verificarse con AWS Pricing Calculator o AWS Cost Explorer."),
   dataTable(
@@ -324,7 +405,7 @@ const cap12 = [
       ["EC2", "2 x t3.micro", "15.18"],
       ["EBS", "2 x 20 GB gp3", "3.20"],
       ["RDS", "db.t3.micro + almacenamiento", "14.71"],
-      ["S3", "Almacenamiento estándar", "0.12"],
+      ["S3", "Almacenamiento estático (bucket comercial-nova-media-elroy-vargas)", "0.12"],
       ["ALB", "Balanceador + LCU", "16.43"],
       ["CloudWatch", "Métricas y alarmas", "2.00"],
       ["Transferencia de datos", "Salida a Internet", "0.90"],
@@ -332,19 +413,21 @@ const cap12 = [
     ],
     [2400, 4000, 3238]
   ),
+  p("El costo actual del bucket S3 es marginal, dado que solo almacena los 4 archivos estáticos de demostración (menos de 50 KB en total). El costo real escalará con el volumen de medios que los usuarios de WordPress carguen a futuro y con el tráfico de descarga, no con el número de archivos en sí."),
   h3("Acciones de optimización propuestas"),
   bullet("Rightsizing de instancias EC2 según métricas reales de CPU."),
   bullet("Apagado programado de instancias en ambientes de prueba."),
-  bullet("Ciclo de vida de S3 hacia Standard-IA y Glacier para respaldos antiguos."),
+  bullet("Ciclo de vida de S3 hacia Standard-IA y Glacier para versiones antiguas y respaldos."),
   bullet("Ajuste de la retención de backups automáticos de RDS."),
+  bullet("Monitoreo del número de versiones acumuladas en S3 mediante S3 Storage Lens, para evitar crecimiento de costo por versionado sin lifecycle."),
   ...figureAuto("Captura del resumen de costos estimados.png", "Figura 19. Resumen de costos estimados de la arquitectura."),
 ];
 
-// ───────────────────────── CAPÍTULO 13: PRUEBAS ─────────────────────────
+// ───────────────────────── CAPÍTULO 14: PRUEBAS ─────────────────────────
 
 const cap13 = [
   pageBreak(),
-  chapterSeparator(13, "Pruebas"),
+  chapterSeparator(14, "Pruebas"),
   spacer(200),
   h3("Prueba de acceso al sitio WordPress"),
   p("Se validó el acceso público al portal de Comercial Nova, confirmando la correcta integración entre el Application Load Balancer, las instancias EC2 y la base de datos RDS."),
@@ -363,9 +446,10 @@ const cap13 = [
     ["Prueba", "Resultado esperado", "Estado"],
     [
       ["Publicación de entrada", "La entrada se visualiza en el sitio público", "Aprobado"],
-      ["Carga de imagen", "El archivo se almacena y se muestra correctamente", "[COMPLETAR]"],
+      ["Carga de imagen", "El archivo se almacena y se muestra correctamente", "Aprobado"],
       ["Conexión EC2 → RDS", "Conexión exitosa al endpoint de RDS", "Aprobado"],
       ["Persistencia de datos", "El contenido persiste tras reiniciar la instancia", "Aprobado"],
+      ["URL de imagen/PDF desde S3", "El archivo se sirve directamente desde la URL pública de S3", "Aprobado"],
       ["Balanceo de carga", "El tráfico se distribuye entre ambas instancias", "[COMPLETAR]"],
       ["Escalado automático", "Se lanza una nueva instancia al superar el umbral de CPU", "Aprobado"],
     ],
@@ -373,20 +457,20 @@ const cap13 = [
   ),
 ];
 
-// ───────────────────────── CAPÍTULO 14: RESULTADOS ─────────────────────────
+// ───────────────────────── CAPÍTULO 15: RESULTADOS ─────────────────────────
 
 const cap14 = [
   pageBreak(),
-  chapterSeparator(14, "Resultados"),
+  chapterSeparator(15, "Resultados"),
   spacer(200),
   p("[COMPLETAR: describir los resultados obtenidos tras las pruebas realizadas — sitio funcional, alta disponibilidad validada, monitoreo activo, costos estimados dentro del presupuesto del laboratorio, entre otros.]"),
 ];
 
-// ───────────────────────── CAPÍTULO 15: LIMITACIONES AWS ACADEMY ─────────────────────────
+// ───────────────────────── CAPÍTULO 16: LIMITACIONES AWS ACADEMY ─────────────────────────
 
 const cap15 = [
   pageBreak(),
-  chapterSeparator(15, "Limitaciones de AWS Academy"),
+  chapterSeparator(16, "Limitaciones de AWS Academy"),
   spacer(200),
   dataTable(
     ["Servicio limitado", "Impacto", "Alternativa aplicada"],
@@ -401,26 +485,26 @@ const cap15 = [
   ),
 ];
 
-// ───────────────────────── CAPÍTULO 16: LECCIONES APRENDIDAS ─────────────────────────
+// ───────────────────────── CAPÍTULO 17: LECCIONES APRENDIDAS ─────────────────────────
 
 const cap16 = [
   pageBreak(),
-  chapterSeparator(16, "Lecciones Aprendidas"),
+  chapterSeparator(17, "Lecciones Aprendidas"),
   spacer(200),
   bullet("[COMPLETAR: lección aprendida sobre AWS en general.]"),
   bullet("[COMPLETAR: lección aprendida sobre WordPress.]"),
   bullet("[COMPLETAR: lección aprendida sobre Amazon RDS.]"),
-  bullet("[COMPLETAR: lección aprendida sobre Amazon S3.]"),
+  bullet("La incorporación de Amazon S3 como almacenamiento estático demostró que desacoplar los archivos multimedia del ciclo de vida de las instancias EC2 simplifica la escalabilidad horizontal, ya que ninguna sincronización de archivos es necesaria entre instancias. También se confirmó que desactivar el Block Public Access no equivale a exponer el bucket por completo, siempre que se acompañe de una bucket policy explícita y mínima (s3:GetObject únicamente)."),
   bullet("[COMPLETAR: lección aprendida sobre Amazon CloudWatch.]"),
   bullet("[COMPLETAR: lección aprendida sobre costos en la nube.]"),
   bullet("[COMPLETAR: lección aprendida sobre seguridad.]"),
 ];
 
-// ───────────────────────── CAPÍTULO 17: CONCLUSIONES Y RECOMENDACIONES ─────────────────────────
+// ───────────────────────── CAPÍTULO 18: CONCLUSIONES Y RECOMENDACIONES ─────────────────────────
 
 const cap17 = [
   pageBreak(),
-  chapterSeparator(17, "Conclusiones y Recomendaciones"),
+  chapterSeparator(18, "Conclusiones y Recomendaciones"),
   spacer(200),
   h3("Conclusiones"),
   p("[COMPLETAR: redactar de 3 a 5 conclusiones relacionadas con los objetivos planteados.]"),
@@ -428,11 +512,11 @@ const cap17 = [
   p("[COMPLETAR: redactar recomendaciones técnicas para una eventual puesta en producción real, fuera del entorno de laboratorio.]"),
 ];
 
-// ───────────────────────── CAPÍTULO 18: REFERENCIAS Y ANEXOS ─────────────────────────
+// ───────────────────────── CAPÍTULO 19: REFERENCIAS Y ANEXOS ─────────────────────────
 
 const cap18 = [
   pageBreak(),
-  chapterSeparator(18, "Referencias y Anexos"),
+  chapterSeparator(19, "Referencias y Anexos"),
   spacer(200),
   h3("Referencias"),
   bullet("Documentación oficial de AWS: https://docs.aws.amazon.com"),
@@ -442,6 +526,7 @@ const cap18 = [
   bullet("Anexo A: Capturas de pantalla completas del repositorio (carpeta evidencias/capturas_servicios/)."),
   bullet("Anexo B: Scripts de instalación y respaldo (carpeta infraestructura/scripts/)."),
   bullet("Anexo C: Estimación de costos en formato CSV (costos/estimacion_costos.csv)."),
+  bullet("Anexo D: Evidencias del almacenamiento estático en S3 (carpeta evidencias/s3/ y almacenamiento_estatico/)."),
 ];
 
 // ───────────────────────── ENSAMBLAJE DEL DOCUMENTO ─────────────────────────
@@ -510,6 +595,7 @@ const doc = new Document({
         ...cap6,
         ...cap7,
         ...cap8,
+        ...capS3,
         ...cap9,
         ...cap10,
         ...cap11,
@@ -525,7 +611,7 @@ const doc = new Document({
   ],
 });
 
-const outPath = path.join(__dirname, "..", "Informe_Final_Comercial_Nova_WordPress_AWS.docx");
+const outPath = path.join(__dirname, "..", "Informe_Final_Examen_Comercial_Nova_WordPress_S3.docx");
 Packer.toBuffer(doc).then((buffer) => {
   fs.writeFileSync(outPath, buffer);
   console.log("Documento generado en:", outPath);

@@ -18,7 +18,7 @@ Documentar las lecciones aprendidas durante el desarrollo del caso de estudio, r
 
 ## Sobre Amazon S3
 
-`[COMPLETAR: por ejemplo, la utilidad de las políticas de ciclo de vida para controlar costos de almacenamiento a largo plazo.]`
+La incorporación de Amazon S3 como capa de almacenamiento estático demostró que desacoplar los archivos multimedia del ciclo de vida de las instancias EC2 simplifica notablemente la escalabilidad horizontal: al agregar o reemplazar instancias en el Auto Scaling Group, ninguna sincronización de archivos es necesaria, ya que ambas instancias WordPress consultan el mismo origen externo. También se aprendió que desactivar el Block Public Access no equivale a exponer el bucket por completo, siempre que se acompañe de una bucket policy explícita y mínima (`s3:GetObject` únicamente); la seguridad real depende de la política aplicada, no solo del interruptor de bloqueo público. Finalmente, se confirmó la utilidad de las políticas de ciclo de vida y del versionado para controlar el costo de almacenamiento a largo plazo, especialmente a medida que se acumulan versiones históricas de los objetos. Detalle completo en [`../almacenamiento_estatico/10-conclusiones.md`](../almacenamiento_estatico/10-conclusiones.md).
 
 ## Sobre Amazon CloudWatch
 
@@ -44,3 +44,4 @@ Documentar las lecciones aprendidas durante el desarrollo del caso de estudio, r
 
 - [`../aws/limitaciones_aws_academy.md`](../aws/limitaciones_aws_academy.md)
 - [`informe_final_base.md`](informe_final_base.md)
+- [`../almacenamiento_estatico/10-conclusiones.md`](../almacenamiento_estatico/10-conclusiones.md)

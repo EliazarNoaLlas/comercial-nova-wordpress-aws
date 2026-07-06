@@ -51,15 +51,50 @@ Ver el diagrama completo y su descripción en [`arquitectura/diagrama_arquitectu
 
 Justificación técnica detallada en [`arquitectura/justificacion_arquitectura.md`](arquitectura/justificacion_arquitectura.md).
 
+## Almacenamiento estático en Amazon S3
+
+### Arquitectura
+
+El flujo de la solución se extiende de la siguiente manera para incorporar el almacenamiento estático:
+
+```mermaid
+flowchart LR
+    U["Usuarios"] --> ALB["Application Load Balancer"]
+    ALB --> EC2["EC2 WordPress<br/>(2 instancias)"]
+    EC2 --> RDS[("Amazon RDS<br/>MySQL")]
+    EC2 -->|"URLs públicas HTTPS"| S3["Amazon S3<br/>comercial-nova-media-elroy-vargas"]
+```
+
+WordPress conserva el contenido dinámico y transaccional en RDS, pero delega la entrega de imágenes, PDFs y hojas de estilo estáticas al bucket `comercial-nova-media-elroy-vargas` (región `us-east-1`), accedido directamente por los usuarios mediante URLs públicas HTTPS.
+
+### Objetivo
+
+Cumplir el requisito diferenciador del Examen Final (Variante WordPress + Amazon S3): desacoplar el almacenamiento de archivos estáticos de las instancias EC2, aplicando versionado, cifrado y control de acceso de mínimo privilegio sobre el bucket.
+
+### Proceso
+
+1. Creación del bucket `comercial-nova-media-elroy-vargas` en `us-east-1`, con versionado y cifrado SSE-S3 habilitados.
+2. Configuración de una bucket policy de lectura pública controlada (`s3:GetObject` únicamente).
+3. Carga de cuatro archivos estáticos (`logo-comercial-nova.png`, `portada-comercial-nova.jpg`, `catalogo-comercial-nova.pdf`, `estilos-demo-comercial-nova.css`).
+4. Reconfiguración de WordPress para referenciar las URLs de S3 en lugar de `wp-content/uploads/`.
+5. Publicación de la entrada **"Comercial Nova con Archivos estáticos en Amazon S3"**, embebiendo imagen, PDF y logo servidos desde el bucket.
+
+### Resultados
+
+Los tres tipos de activos exigidos por el examen (imagen, PDF y otro asset) se validaron sirviéndose correctamente desde sus URLs de S3, con la entrada de WordPress publicada y funcional de extremo a extremo.
+
+Documentación completa en [`almacenamiento_estatico/`](almacenamiento_estatico/) y evidencias en [`evidencias/s3/`](evidencias/s3/).
+
 ## Pasos para desplegar o reproducir
 
 1. Revisar la arquitectura propuesta: [`arquitectura/`](arquitectura/).
 2. Aprovisionar los recursos de red, cómputo, base de datos y almacenamiento siguiendo [`infraestructura/aprovisionamiento_manual.md`](infraestructura/aprovisionamiento_manual.md).
 3. Instalar y configurar WordPress según [`wordpress/instalacion_configuracion.md`](wordpress/instalacion_configuracion.md) y [`wordpress/configuracion_wp_rds.md`](wordpress/configuracion_wp_rds.md).
-4. Aplicar las configuraciones de seguridad descritas en [`seguridad/`](seguridad/).
-5. Configurar el monitoreo según [`monitoreo/`](monitoreo/).
-6. Registrar la estimación y optimización de costos en [`costos/`](costos/).
-7. Completar las evidencias en [`evidencias/`](evidencias/) y el inventario en [`aws/inventario_recursos_aws.md`](aws/inventario_recursos_aws.md).
+4. Configurar el almacenamiento estático en Amazon S3 según [`almacenamiento_estatico/`](almacenamiento_estatico/) y su integración con WordPress en [`wordpress/integracion_s3_estatico.md`](wordpress/integracion_s3_estatico.md).
+5. Aplicar las configuraciones de seguridad descritas en [`seguridad/`](seguridad/).
+6. Configurar el monitoreo según [`monitoreo/`](monitoreo/).
+7. Registrar la estimación y optimización de costos en [`costos/`](costos/).
+8. Completar las evidencias en [`evidencias/`](evidencias/) y el inventario en [`aws/inventario_recursos_aws.md`](aws/inventario_recursos_aws.md).
 
 ## URL o evidencia del WordPress desplegado
 
@@ -109,6 +144,7 @@ Ver el detalle completo en [`informe/lecciones_aprendidas.md`](informe/lecciones
 - [ ] README completo con enlaces funcionales.
 - [ ] Evidencias de EC2, S3, RDS y CloudWatch documentadas.
 - [ ] WordPress funcional: instalación, panel de administración y entrada publicada.
+- [ ] Almacenamiento estático en S3 configurado e integrado con WordPress.
 - [ ] Seguridad aplicada: IAM, Security Groups, hardening.
 - [ ] Alta disponibilidad y escalabilidad evidenciadas (ALB y Auto Scaling).
 - [ ] Monitoreo configurado: dashboard y alarma.
@@ -125,6 +161,7 @@ Ver el checklist detallado orientado a AWS Academy en [`aws/checklist_aws_academ
 |- README.md
 |- arquitectura/
 |- wordpress/
+|- almacenamiento_estatico/
 |- infraestructura/
 |  |- scripts/
 |- seguridad/
@@ -133,6 +170,7 @@ Ver el checklist detallado orientado a AWS Academy en [`aws/checklist_aws_academ
 |- aws/
 |- evidencias/
 |  |- capturas_servicios/
+|  |- s3/
 |- informe/
 |- .gitignore
 ```
@@ -141,6 +179,7 @@ Ver el checklist detallado orientado a AWS Academy en [`aws/checklist_aws_academ
 
 - [Arquitectura](arquitectura/)
 - [WordPress](wordpress/)
+- [Almacenamiento estático (S3)](almacenamiento_estatico/)
 - [Infraestructura](infraestructura/)
 - [Seguridad](seguridad/)
 - [Monitoreo](monitoreo/)

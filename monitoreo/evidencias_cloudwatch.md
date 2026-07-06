@@ -36,6 +36,11 @@ Plantilla para insertar y organizar las capturas de pantalla del dashboard de m�
 - **Descripción:** historial mostrando los cambios de estado de la alarma (`OK`, `ALARM`, `INSUFFICIENT_DATA`).
 - **Captura de evidencia:** `[CAPTURA_AQUI]`
 
+## 7. Métrica del bucket S3
+
+- **Descripción:** gráfico de `BucketSizeBytes` y `NumberOfObjects` del bucket `comercial-nova-media-elroy-vargas`.
+- **Captura de evidencia:** `[CAPTURA_AQUI]`
+
 ## Registro consolidado
 
 | N.º | Evidencia | Estudiante | Fecha y hora |
@@ -46,9 +51,11 @@ Plantilla para insertar y organizar las capturas de pantalla del dashboard de m�
 | 4 | Métricas ALB | `[NOMBRE_ESTUDIANTE]` | `[FECHA]` |
 | 5 | Alarma configurada | `[NOMBRE_ESTUDIANTE]` | `[FECHA]` |
 | 6 | Historial de alarma | `[NOMBRE_ESTUDIANTE]` | `[FECHA]` |
+| 7 | Métrica del bucket S3 | `[NOMBRE_ESTUDIANTE]` | `[FECHA]` |
 
 ## Referencias relacionadas
 
 - [`dashboard_metricas.md`](dashboard_metricas.md)
 - [`alertas_configuradas.md`](alertas_configuradas.md)
 - [`../evidencias/capturas_servicios/README.md`](../evidencias/capturas_servicios/README.md)
+- [`../evidencias/s3/README.md`](../evidencias/s3/README.md)

@@ -5,7 +5,7 @@
 **Universidad Peruana Unión**
 **Escuela Profesional de Ingeniería de Sistemas**
 **Curso:** Virtualización de Servicios Tecnológicos
-**Título del proyecto:** Caso de Estudio Final - Implementación de WordPress en AWS
+**Título del proyecto:** Examen Final (Variante WordPress + Amazon S3) - Implementación de WordPress en AWS con Almacenamiento Estático en S3
 **Empresa del caso de estudio:** Comercial Nova
 **Integrantes:** `[NOMBRE_ESTUDIANTE]` — `[CODIGO]`
 **Docente:** `[COMPLETAR]`
@@ -40,6 +40,7 @@ Implementar una solución funcional de WordPress en AWS para Comercial Nova, con
 - Aplicar controles de seguridad (IAM, Security Groups, cifrado).
 - Configurar monitoreo mediante CloudWatch.
 - Analizar y optimizar los costos de la solución.
+- Implementar un bucket de Amazon S3 para el almacenamiento estático de archivos multimedia, integrado con WordPress.
 
 ## Requerimientos técnicos
 
@@ -58,6 +59,10 @@ Ver la tabla completa en [`../arquitectura/componentes_aws.md`](../arquitectura/
 ## Implementación paso a paso
 
 Ver el detalle completo en [`../infraestructura/aprovisionamiento_manual.md`](../infraestructura/aprovisionamiento_manual.md) y en [`../wordpress/instalacion_configuracion.md`](../wordpress/instalacion_configuracion.md).
+
+## Almacenamiento estático en Amazon S3
+
+Ver el detalle completo en la carpeta [`../almacenamiento_estatico/`](../almacenamiento_estatico/), que documenta la creación del bucket `comercial-nova-media-elroy-vargas`, su versionado, cifrado SSE-S3, bucket policy de mínimo privilegio y la integración funcional con WordPress mediante la entrada publicada "Comercial Nova con Archivos estáticos en Amazon S3".
 
 ## Seguridad
 
@@ -111,3 +116,4 @@ Ver el detalle completo en [`lecciones_aprendidas.md`](lecciones_aprendidas.md).
 - Anexo A: Capturas de pantalla completas (ver [`../evidencias/capturas_servicios/`](../evidencias/capturas_servicios/)).
 - Anexo B: Scripts de instalación y respaldo (ver [`../infraestructura/scripts/`](../infraestructura/scripts/)).
 - Anexo C: Estimación de costos en formato CSV (ver [`../costos/estimacion_costos.csv`](../costos/estimacion_costos.csv)).
+- Anexo D: Evidencias del almacenamiento estático en S3 (ver [`../evidencias/s3/`](../evidencias/s3/)).

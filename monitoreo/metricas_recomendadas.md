@@ -46,6 +46,22 @@ Mide el tiempo que tardan las instancias backend en responder al ALB. Un increme
 
 Cuenta la cantidad de respuestas con error de servidor (5XX). Es la métrica más directa para detectar fallos de la aplicación WordPress o de su conexión con la base de datos.
 
+## Amazon S3
+
+### BucketSizeBytes
+
+Mide el tamaño total en bytes de los objetos almacenados en el bucket `comercial-nova-media-elroy-vargas`. Es la métrica base para anticipar el crecimiento del costo de almacenamiento a medida que se cargan más medios desde WordPress.
+
+### NumberOfObjects
+
+Indica la cantidad total de objetos (incluyendo versiones, si el versionado está habilitado) presentes en el bucket. Un crecimiento inesperado puede señalar acumulación de versiones no vigentes sin una política de lifecycle, tal como se discute en [`../costos/optimizacion_costos.md`](../costos/optimizacion_costos.md).
+
+### Métricas de solicitudes (Request metrics)
+
+Al habilitarse, permiten observar el volumen de operaciones `GetObject`, `PutObject`, `4xxErrors` y `5xxErrors` sobre el bucket. Son especialmente relevantes para detectar intentos de acceso no autorizados (incremento de `4xxErrors`, por ejemplo `403 Forbidden` ante intentos de listar el bucket) o fallos en la entrega de contenido estático a los usuarios (`5xxErrors`).
+
+> **Nota:** las métricas de solicitudes y las métricas a nivel de bucket con menor latencia de publicación (1 minuto) corresponden a la categoría de métricas adicionales de S3 y pueden generar un costo incremental menor; las métricas diarias básicas (`BucketSizeBytes`, `NumberOfObjects`) se incluyen sin costo adicional en CloudWatch.
+
 ## Relación entre métricas y decisiones operativas
 
 | Métrica | Decisión que habilita |
@@ -55,8 +71,11 @@ Cuenta la cantidad de respuestas con error de servidor (5XX). Es la métrica má
 | `HTTPCode_Target_5XX_Count` | Investigar errores de aplicación o de conexión a base de datos |
 | `StatusCheckFailed` | Reemplazar instancia no saludable |
 | `DatabaseConnections` | Revisar el pool de conexiones de la aplicación |
+| `NumberOfObjects` (S3) | Evaluar la necesidad de una política de lifecycle sobre versiones antiguas |
+| `4xxErrors` (S3) | Revisar la bucket policy ante accesos denegados inesperados |
 
 ## Referencias relacionadas
 
 - [`dashboard_metricas.md`](dashboard_metricas.md)
 - [`alertas_configuradas.md`](alertas_configuradas.md)
+- [`../almacenamiento_estatico/README.md`](../almacenamiento_estatico/README.md)

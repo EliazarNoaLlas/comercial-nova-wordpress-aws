@@ -46,5 +46,7 @@ Proveer una plantilla estandarizada para documentar la evidencia de funcionamien
 ## Referencias relacionadas
 
 - [`pruebas_wordpress.md`](pruebas_wordpress.md)
+- [`integracion_s3_estatico.md`](integracion_s3_estatico.md)
 - [`../evidencias/pruebas_funcionamiento.md`](../evidencias/pruebas_funcionamiento.md)
 - [`../evidencias/capturas_servicios/README.md`](../evidencias/capturas_servicios/README.md)
+- [`../evidencias/s3/README.md`](../evidencias/s3/README.md)

@@ -17,7 +17,7 @@ Registrar de forma centralizada todos los recursos de AWS desplegados para el pr
 | EC2 WordPress #1 | `[ID_INSTANCIA_EC2]` | `[REGION_AWS]` | AZ-A | `t3.micro` | `[COMPLETAR]` | Servidor WordPress | `[CAPTURA_AQUI]` |
 | EC2 WordPress #2 | `[ID_INSTANCIA_EC2]` | `[REGION_AWS]` | AZ-B | `t3.micro` | `[COMPLETAR]` | Servidor WordPress | `[CAPTURA_AQUI]` |
 | `db-comercial-nova` | `[ID_INSTANCIA_RDS]` | `[REGION_AWS]` | AZ-A | `db.t3.micro` | `[COMPLETAR]` | Base de datos MySQL/MariaDB | `[CAPTURA_AQUI]` |
-| `[NOMBRE_BUCKET]` | N/A (nombre único global) | `[REGION_AWS]` | N/A | Bucket S3 | `[COMPLETAR]` | Medios, respaldos y logs | `[CAPTURA_AQUI]` |
+| `comercial-nova-media-elroy-vargas` | N/A (nombre único global) | `us-east-1` | N/A | Bucket S3 | Activo | Almacenamiento estático de medios (imágenes, PDF, CSS) para WordPress | [`../evidencias/s3/bucket-creado.jpg`](../evidencias/s3/bucket-creado.jpg) |
 | `alb-comercial-nova` | `[ARN_ALB]` | `[REGION_AWS]` | AZ-A / AZ-B | Application Load Balancer | `[COMPLETAR]` | Distribución de tráfico | `[CAPTURA_AQUI]` |
 | `asg-comercial-nova` | N/A | `[REGION_AWS]` | AZ-A / AZ-B | Auto Scaling Group | `[COMPLETAR]` | Escalabilidad automática | `[CAPTURA_AQUI]` |
 | `dashboard-comercial-nova` | N/A | `[REGION_AWS]` | N/A | CloudWatch Dashboard | `[COMPLETAR]` | Monitoreo centralizado | `[CAPTURA_AQUI]` |
